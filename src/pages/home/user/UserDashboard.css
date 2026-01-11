@@ -1,0 +1,19 @@
+.dashboard {
+  padding: 20px;
+  min-height: 100vh;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 20px;
+}
+
+.dashboard-header {
+  display: flex;  
+  gap: 50px;
+  margin-bottom:25px ;
+
+}
+
+

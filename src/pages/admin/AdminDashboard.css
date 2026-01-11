@@ -1,0 +1,44 @@
+.admin-dashboard {
+  padding: 30px;
+}
+
+.admin-dashboard h1 {
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.admin-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 20px;
+}
+
+.admin-card {
+  border-radius: 10px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.admin-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+}
+
+.admin-card .MuiCardContent-root {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.admin-card button {
+  margin-top: 8px;
+}
+
+.status-active {
+  color: green;
+  font-weight: 600;
+}
+
+.status-blocked {
+  color: red;
+  font-weight: 600;
+}

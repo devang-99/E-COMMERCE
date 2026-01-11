@@ -1,0 +1,16 @@
+.product-details {
+  display: flex;
+  justify-content: center;
+  padding: 40px;
+}
+
+.details-card {
+  max-width: 800px;
+  width: 100%;
+}
+
+.details-actions {
+  margin-top: 20px;
+  display: flex;
+  gap: 16px;
+}
