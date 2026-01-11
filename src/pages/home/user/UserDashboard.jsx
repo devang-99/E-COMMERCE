@@ -75,15 +75,15 @@ export default function UserDashboard() {
 
   return (
     <div className="dashboard">
-     
+
       <div className="dashboard-header">
-         <TextField
-        label="Search products"
-        value={search}
-        onChange={handleChange}
-        fullWidth
+        <TextField
+          label="Search products"
+          value={search}
+          onChange={handleChange}
+          fullWidth
         // sx={{ marginBottom: 3 , marginTop:3}}
-      />
+        />
         <Badge badgeContent={cartCount} color="primary">
           <ShoppingCartIcon
             fontSize="large"
@@ -92,10 +92,16 @@ export default function UserDashboard() {
           />
         </Badge>
 
-            
+        <Button
+          variant="outlined"
+          onClick={() => navigate("/my-orders")}
+        >
+          My Orders
+        </Button>
+
       </div>
 
- 
+
 
       <div className="grid">
         {paginatedProducts.map(product => (
@@ -107,6 +113,8 @@ export default function UserDashboard() {
               alt={product.title}
             />
 
+
+
             <CardContent>
               <Typography variant="h6">{product.title}</Typography>
               <Typography variant="body2" color="text.secondary">
@@ -115,7 +123,7 @@ export default function UserDashboard() {
               <Typography variant="body2">₹{product.price}</Typography>
             </CardContent>
 
-           
+
             <CardActions sx={{ justifyContent: "space-between" }}>
               <Button
                 size="small"

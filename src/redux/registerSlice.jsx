@@ -65,13 +65,22 @@ addOrderToUser: (state, action) => {
 
   if (user) {
     user.orders.push(order);
+    if (state.currentUser && state.currentUser.id === userId) {
+      state.currentUser.orders.push(order);
+      localStorage.setItem(
+        "currentUser",
+        JSON.stringify(state.currentUser)
+      );
+    }
+
     localStorage.setItem(
       "registeredUsers",
       JSON.stringify(state.registeredUsers)
     );
   }
-}
-,
+},
+
+
 
 updateUserAddress: (state, action) => {
   const { userId, address, phone } = action.payload;

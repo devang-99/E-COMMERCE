@@ -44,9 +44,7 @@ export default function AdminDashboard() {
         {users.map((user) => (
           <Card key={user.id} className="admin-card">
             <CardContent>
-              {/* ======================
-                  USER BASIC INFO
-                 ====================== */}
+
               <Typography variant="h6">
                 {user.username}
               </Typography>
@@ -60,37 +58,48 @@ export default function AdminDashboard() {
                 Status: {user.isBlocked ? "Blocked" : "Active"}
               </Typography>
 
-              {/* ======================
-                  BLOCK / UNBLOCK
-                 ====================== */}
               {user.role !== "admin" && (
                 <Button
                   variant="outlined"
                   color={user.isBlocked ? "success" : "error"}
                   sx={{ mt: 1 }}
-                  onClick={() => dispatch(toggleBlockUser(user.id))}
+                  onClick={() =>
+                    dispatch(toggleBlockUser(user.id))
+                  }
                 >
                   {user.isBlocked ? "Unblock" : "Block"}
                 </Button>
               )}
 
-              {/* ======================
-                  USER ORDERS
-                 ====================== */}
-              {user.role === "user" && (
-                <Button
-                  variant="text"
-                  sx={{ mt: 1 }}
-                  onClick={() =>
-                    alert(
-                      user.orders.length
-                        ? JSON.stringify(user.orders, null, 2)
-                        : "No orders yet"
-                    )
-                  }
-                >
-                  View Orders
-                </Button>
+            
+              {user.role === "User" && (
+                <>
+                  <Typography
+                    variant="subtitle1"
+                    sx={{ mt: 2 }}
+                  >
+                    Orders:
+                  </Typography>
+
+                  {user.orders.length ? (
+                    user.orders.map((order) => (
+                      <Typography
+                        key={order.orderId}
+                        variant="body2"
+                        sx={{ ml: 1 }}
+                      >
+                        • Order #{order.orderId} — ₹{order.total}
+                      </Typography>
+                    ))
+                  ) : (
+                    <Typography
+                      variant="body2"
+                      color="text.secondary"
+                    >
+                      No orders placed
+                    </Typography>
+                  )}
+                </>
               )}
 
               {/* ======================
@@ -106,15 +115,17 @@ export default function AdminDashboard() {
                   </Typography>
 
                   {productsBySeller[user.id]?.length ? (
-                    productsBySeller[user.id].map((title, index) => (
-                      <Typography
-                        key={index}
-                        variant="body2"
-                        sx={{ ml: 1 }}
-                      >
-                        • {title}
-                      </Typography>
-                    ))
+                    productsBySeller[user.id].map(
+                      (title, index) => (
+                        <Typography
+                          key={index}
+                          variant="body2"
+                          sx={{ ml: 1 }}
+                        >
+                          • {title}
+                        </Typography>
+                      )
+                    )
                   ) : (
                     <Typography
                       variant="body2"
