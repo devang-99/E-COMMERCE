@@ -218,62 +218,88 @@ const productSlice = createSlice({
  
 },
   reducers: {
-     addProduct: (state, action) => {
-      state.products.push({
-        id: Date.now(),
-        isActive: true,
-        ...action.payload
-      });
+  addProduct: (state, action) => {
+    state.products.push({
+      id: Date.now(),
+      isActive: true,
+      ...action.payload
+    });
 
+    localStorage.setItem(
+      "products",
+      JSON.stringify(state.products)
+    );
+  },
+
+  updateProduct: (state, action) => {
+    const { id, updates } = action.payload;
+    const product = state.products.find(p => p.id === id);
+
+    if (product) {
+      Object.assign(product, updates);
       localStorage.setItem(
         "products",
         JSON.stringify(state.products)
       );
-    },
+    }
+  },
 
-    deleteProduct: (state, action) => {
-      const product = state.products.find(
-        (p) => p.id === action.payload
+  deleteProduct: (state, action) => {
+    const productId = action.payload;
+
+    // 🔐 CHECK IF PRODUCT IS ORDERED
+    const users =
+      JSON.parse(localStorage.getItem("registeredUsers")) || [];
+
+    const isOrdered = users.some(user =>
+      user.orders?.some(order =>
+        order.items.some(item => item.id === productId)
+      )
+    );
+
+    // ❌ BLOCK DELETION IF ORDERED
+    if (isOrdered) return;
+
+    const product = state.products.find(
+      p => p.id === productId
+    );
+
+    if (product) {
+      product.isActive = false;
+      localStorage.setItem(
+        "products",
+        JSON.stringify(state.products)
       );
+    }
+  },
 
-      if (product) {
-        product.isActive = false;
-        localStorage.setItem(
-          "products",
-          JSON.stringify(state.products)
-        );
-      }
-    },
+  increaseStock: (state, action) => {
+    const product = state.products.find(
+      p => p.id === action.payload
+    );
 
-    increaseStock: (state, action) => {
-      const product = state.products.find(
-        (p) => p.id === action.payload
+    if (product) {
+      product.stock += 1;
+      localStorage.setItem(
+        "products",
+        JSON.stringify(state.products)
       );
+    }
+  },
 
-      if (product) {
-        product.stock += 1;
-        localStorage.setItem(
-          "products",
-          JSON.stringify(state.products)
-        );
-      }
-    },
+  decreaseStock: (state, action) => {
+    const product = state.products.find(
+      p => p.id === action.payload
+    );
 
-    decreaseStock: (state, action) => {
-      const product = state.products.find(
-        (p) => p.id === action.payload
+    if (product && product.stock > 0) {
+      product.stock -= 1;
+      localStorage.setItem(
+        "products",
+        JSON.stringify(state.products)
       );
-
-      if (product && product.stock > 0) {
-        product.stock -= 1;
-        localStorage.setItem(
-          "products",
-          JSON.stringify(state.products)
-        );
-      }
     }
   }
-});
-
-export const {addProduct,decreaseStock,increaseStock,deleteProduct} = productSlice.actions;
+}});
+export const {addProduct,decreaseStock,increaseStock,deleteProduct, updateProduct,} = productSlice.actions;
 export default productSlice.reducer;

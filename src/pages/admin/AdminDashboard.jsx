@@ -102,9 +102,7 @@ export default function AdminDashboard() {
                 </>
               )}
 
-              {/* ======================
-                  SELLER PRODUCTS
-                 ====================== */}
+          
               {user.role === "Seller" && (
                 <>
                   <Typography

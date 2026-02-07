@@ -12,13 +12,18 @@ import Button from "@mui/material/Button";
 import { deleteProduct } from "../../../redux/productSlice";
 import "./SellerDashboard.css";
 import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { increaseStock,decreaseStock } from "../../../redux/productSlice";
 
 
 export default function SellerDashboard() {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
 
   const currentUser = useSelector(selectCurrentUser);
+  const users = useSelector(
+  (state) => state.users.registeredUsers
+);
 
   const products = useSelector(
     (state) => state.products.products
@@ -50,6 +55,35 @@ export default function SellerDashboard() {
     );
   }, [searchedProducts, page]);
 
+  const sellerOrders = useMemo(() => {
+  if (!currentUser) return [];
+
+  const orders = [];
+
+  users.forEach(user => {
+    user.orders?.forEach(order => {
+      const sellerItems = order.items.filter(
+        item => item.sellerId === currentUser.id
+      );
+
+      if (sellerItems.length) {
+        orders.push({
+          orderId: order.orderId,
+          user: user.username,
+          items: sellerItems
+        });
+      }
+    });
+  });
+
+  return orders;
+}, [users, currentUser]);
+
+const orderedProductIds = useMemo(() => {
+  return sellerOrders.flatMap(order =>
+    order.items.map(item => item.id)
+  );
+}, [sellerOrders]);
 
 
   if (!currentUser || currentUser.role !== "Seller") {
@@ -82,6 +116,33 @@ export default function SellerDashboard() {
   </Button>
 </Link>
 
+<h2>Orders for Your Products</h2>
+
+{sellerOrders.length === 0 ? (
+  <Typography color="text.secondary">
+    No orders yet
+  </Typography>
+) : (
+  sellerOrders.map(order => (
+    <Card key={order.orderId} sx={{ mb: 2 }}>
+      <CardContent>
+        <Typography variant="subtitle1">
+          Order #{order.orderId}
+        </Typography>
+        <Typography variant="body2">
+          Customer: {order.user}
+        </Typography>
+
+        {order.items.map(item => (
+          <Typography key={item.id} sx={{ ml: 2 }}>
+            • {item.title} × {item.quantity}
+          </Typography>
+        ))}
+      </CardContent>
+    </Card>
+  ))
+)}
+
 
       <div className="grid">
         {paginatedProducts.map((product) => (
@@ -107,6 +168,16 @@ export default function SellerDashboard() {
             </CardContent>
 
        <CardActions sx={{ justifyContent: "space-between" }}>
+       <Button
+  size="small"
+  variant="outlined"
+  onClick={() =>
+    navigate(`/seller-dashboard/edit/${product.id}`)
+  }
+>
+  Edit
+</Button>
+
   <Button
     size="small"
     variant="outlined"
@@ -124,13 +195,15 @@ export default function SellerDashboard() {
     - Stock
   </Button>
 
-  <Button
-    size="small"
-    color="error"
-    onClick={() => dispatch(deleteProduct(product.id))}
-  >
-    Delete
-  </Button>
+<Button
+  size="small"
+  color="error"
+  disabled={orderedProductIds.includes(product.id)}
+  onClick={() => dispatch(deleteProduct(product.id))}
+>
+  Delete
+</Button>
+
 </CardActions>
 
           </Card>

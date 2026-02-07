@@ -11,6 +11,7 @@ import AdminDashboard from './pages/admin/AdminDashboard';
 import AddProduct from './pages/home/seller/AddProduct';
 import MyOrders from './components/orders/MyOrder';
 import ProtectedRoute from './routes/ProtectedRoute';
+import SellerEditProduct from './pages/home/seller/SellerEditProduct';
 
 function App() {
   return (
@@ -34,6 +35,15 @@ function App() {
               </ProtectedRoute>
             }
           />
+          <Route
+  path="/seller-dashboard/edit/:id"
+  element={
+    <ProtectedRoute allowedRoles={["Seller"]}>
+      <SellerEditProduct/>
+    </ProtectedRoute>
+  }
+/>
+
           <Route path="/my-orders" element={<MyOrders />} />
 
         </Routes>

@@ -6,7 +6,8 @@ import { useDispatch, useSelector } from "react-redux";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { loginUser } from "../../redux/registerSlice"; // ✅ IMPORT
+import { loginUser } from "../../redux/registerSlice"; 
+import { useEffect } from "react";
 
 const loginSchema = z.object({
   username: z.string().min(1, "Username is required"),
@@ -14,9 +15,24 @@ const loginSchema = z.object({
 });
 
 export default function Login() {
+
   const navigate = useNavigate();
-  const dispatch = useDispatch(); // ✅ DISPATCH
+  const dispatch = useDispatch();
   const registeredUsers = useSelector(state => state.users.registeredUsers);
+  const loginError = useSelector(
+  state => state.users.loginError
+);
+  
+  useEffect(() => {
+  if (loginError === "BLOCKED") {
+    alert("Your account has been blocked by admin");
+  }
+
+  if (loginError === "INVALID") {
+    alert("Invalid email or password");
+  }
+}, [loginError]);
+
 
   const {
     register,

@@ -23,7 +23,9 @@ initialState: {
             phone: ""
           }
         ],
-  currentUser: savedCurrentUser || null
+  currentUser: savedCurrentUser || null,
+  loginError: null   
+
 }
 ,
 
@@ -89,12 +91,23 @@ updateUserAddress: (state, action) => {
   if (user) {
     user.address = address;
     user.phone = phone;
+
+    if (state.currentUser && state.currentUser.id === userId) {
+      state.currentUser.address = address;
+      state.currentUser.phone = phone;
+
+      localStorage.setItem(
+        "currentUser",
+        JSON.stringify(state.currentUser)
+      );
+    }
     localStorage.setItem(
       "registeredUsers",
       JSON.stringify(state.registeredUsers)
     );
   }
 }
+
 ,
 loginUser: (state, action) => {
   const { email, password } = action.payload;
@@ -103,16 +116,30 @@ loginUser: (state, action) => {
     u => u.email === email && u.password === password
   );
 
-  if (user && !user.isBlocked) {
-    state.currentUser = user;
-    localStorage.setItem("currentUser", JSON.stringify(user));
+  if (!user) {
+    state.loginError = "INVALID";
+    return;
   }
+
+  if (user.isBlocked) {
+    state.loginError = "BLOCKED";
+    return;
+  }
+
+  state.currentUser = user;
+  state.loginError = null;
+
+  localStorage.setItem(
+    "currentUser",
+    JSON.stringify(user)
+  );
 }
 
 ,
 
 logoutUser: (state) => {
   state.currentUser = null;
+   state.loginError = null; 
   localStorage.removeItem("currentUser");
 }
 
